@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Voting OSIS - SMPIT Baitul Muttaqin</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti untuk efek perayaan saat memilih -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f7ff;
+            user-select: none; /* Mencegah seleksi teks tidak sengaja saat pemilihan cepat */
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Animasi Halus */
+        @keyframes pulse-border {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+            50% { box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
+        }
+        .animate-pulse-yellow {
+            animation: pulse-border 2s infinite;
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -5px rgba(29, 78, 216, 0.15), 0 8px 10px -6px rgba(29, 78, 216, 0.1);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0f2fe;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1d4ed8;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-700 text-white shadow-lg border-b-4 border-yellow-400 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+            <!-- Logo & Nama Sekolah -->
+            <div class="flex items-center space-x-3 sm:space-x-4">
+                <div class="bg-white p-1.5 rounded-xl shadow-md flex-shrink-0">
+                    <!-- Custom SVG Logo persis seperti gambar yang dikirim -->
+                    <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 300 265" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Outer Black Triangle Border -->
+                        <polygon points="8,8 292,8 150,255" fill="#ffffff" stroke="#000000" stroke-width="6"/>
+                        <!-- Inner Yellow Triangle -->
+                        <polygon points="18,14 282,14 150,242" fill="#e6f514" stroke="#000000" stroke-width="3"/>
+                        <!-- Top Green Header Band inside Triangle -->
+                        <polygon points="18,14 282,14 263,46 37,46" fill="#4ce64c" stroke="#000000" stroke-width="3"/>
+                        <!-- Text SMP IT BAITUL MUTTAQIN -->
+                        <text x="150" y="37" font-family="Times New Roman, serif" font-weight="900" font-size="18.5" fill="#000000" text-anchor="middle" letter-spacing="0.2">SMP IT BAITUL MUTTAQIN</text>
+                        <!-- Heart Outline -->
+                        <path d="M 150 92 C 130 58, 72 68, 75 118 C 78 158, 128 188, 150 205 C 172 188, 222 158, 225 118 C 228 68, 170 58, 150 92 Z" fill="none" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+                        <!-- Book Stand (Rehal) -->
+                        <polygon points="105,162 195,162 185,146 115,146" fill="#000000"/>
+                        <polygon points="118,150 182,150 198,172 150,158 102,172" fill="#000000"/>
+                        <!-- Open Book (Al-Quran / Kitab) -->
+                        <path d="M 150 150 L 104 143 L 116 105 L 150 113 Z" fill="#ffffff" stroke="#000000" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M 150 150 L 196 143 L 184 105 L 150 113 Z" fill="#ffffff" stroke="#000000" stroke-width="2.5" stroke-linejoin="round"/>
+                        <!-- Book Pages Lines Left -->
+                        <line x1="120" y1="114" x2="145" y2="119" stroke="#64748b" stroke-width="2"/>
+                        <line x1="118" y1="121" x2="145" y2="126" stroke="#64748b" stroke-width="2"/>
+                        <line x1="115" y1="128" x2="145" y2="133" stroke="#64748b" stroke-width="2"/>
+                        <line x1="113" y1="135" x2="145" y2="140" stroke="#64748b" stroke-width="2"/>
+                        <!-- Book Pages Lines Right -->
+                        <line x1="180" y1="114" x2="155" y2="119" stroke="#64748b" stroke-width="2"/>
+                        <line x1="182" y1="121" x2="155" y2="126" stroke="#64748b" stroke-width="2"/>
+                        <line x1="185" y1="128" x2="155" y2="133" stroke="#64748b" stroke-width="2"/>
+                        <line x1="187" y1="135" x2="155" y2="140" stroke="#64748b" stroke-width="2"/>
+                        <!-- Torch / Pen (Obor / Pena) -->
+                        <g transform="translate(142, 114) rotate(32)">
+                            <rect x="-4" y="-22" width="8" height="22" rx="2" fill="#d9531e" stroke="#000000" stroke-width="1.5"/>
+                            <rect x="-5" y="-6" width="10" height="5" fill="#9a3412" stroke="#000000" stroke-width="1.2"/>
+                            <path d="M -3 -22 Q 0 -38 3 -22 Z" fill="#ea580c"/>
+                        </g>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-yellow-400 text-blue-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">E-Voting System</span>
+                        <span class="hidden sm:inline-block text-blue-200 text-xs font-medium">• Mode 1 Laptop (Bilik Suara)</span>
+                    </div>
+                    <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white leading-tight mt-0.5">
+                        PEMILIHAN KETUA OSIS
+                    </h1>
+                    <p class="text-xs sm:text-sm text-yellow-300 font-semibold">SMPIT BAITUL MUTTAQIN</p>
+                </div>
+            </div>
+
+            <!-- Navigasi Mode (Bilik Suara vs Panel Panitia) -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-mode-voting" onclick="switchView('voting')" class="px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-yellow-400 text-blue-950 shadow-md">
+                    <i class="fa-solid fa-person-booth"></i>
+                    <span>Bilik Suara</span>
+                </button>
+                <button id="btn-mode-admin" onclick="requestAdminAccess()" class="px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-blue-950/60 hover:bg-blue-950 text-white border border-blue-400/30">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Panitia & Rekap</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- VIEW 1: BILIK SUARA (UNTUK SISWA MEMILIH BERGANTIAN) -->
+        <section id="view-voting" class="space-y-6">
+            <!-- Banner Instruksi Singkat -->
+            <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border-l-8 border-blue-600 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-blue-900">Silakan Pilih Calon Ketua OSIS Pilihanmu!</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">Klik tombol <span class="font-bold text-blue-700">"PILIH KANDIDAT INI"</span> pada kartu calon pilihanmu. Pilihanmu bersifat rahasia.</p>
+                </div>
+                <div class="flex items-center gap-3 bg-blue-50 px-4 py-2.5 rounded-xl border border-blue-100 flex-shrink-0">
+                    <div class="w-3 h-3 rounded-full bg-green-500 animate-ping"></div>
+                    <span class="text-sm font-bold text-blue-900">Status Bilik: <span class="text-green-600">SIAP DIGUNAKAN</span></span>
+                </div>
+            </div>
+
+            <!-- Grid Daftar Kandidat -->
+            <div id="voting-candidates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Kartu kandidat akan di-render oleh JavaScript di sini -->
+            </div>
+
+            <!-- Pesan jika belum ada kandidat -->
+            <div id="empty-candidates-msg" class="hidden bg-white rounded-2xl p-12 text-center shadow-sm border border-dashed border-blue-300">
+                <i class="fa-solid fa-users-slash text-5xl text-blue-300 mb-4"></i>
+                <h3 class="text-xl font-bold text-slate-700">Belum Ada Kandidat Terdaftar</h3>
+                <p class="text-slate-500 mt-1 mb-6">Silakan masuk ke menu <b>Panitia & Rekap</b> untuk menambahkan calon kandidat OSIS.</p>
+                <button onclick="requestAdminAccess()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                    Buka Panel Panitia
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW 2: PANEL PANITIA (REKAP HASIL & KELOLA KANDIDAT) -->
+        <section id="view-admin" class="hidden space-y-8">
+            <!-- Header Panel Panitia -->
+            <div class="bg-gradient-to-r from-blue-900 to-blue-800 rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b-4 border-yellow-400">
+                <div>
+                    <div class="flex items-center gap-2 text-yellow-400 text-sm font-bold uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-shield-halved"></i> Area Khusus Panitia Pemilihan OSIS
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">Rekapitulasi Suara & Manajemen Kandidat</h2>
+                    <p class="text-blue-200 text-sm mt-1">Data tersimpan otomatis di browser laptop ini. Anda dapat mengedit kandidat atau mengekspor hasil kapan saja.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="switchView('voting')" class="bg-yellow-400 hover:bg-yellow-300 text-blue-950 font-extrabold px-5 py-3 rounded-xl shadow-lg flex items-center gap-2 transition">
+                        <i class="fa-solid fa-play"></i> Lanjut Voting Siswa
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistik Ringkas -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl font-bold">
+                        <i class="fa-solid fa-box-archive"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-slate-500">Total Suara Masuk</p>
+                        <p id="stat-total-votes" class="text-3xl font-extrabold text-blue-900">0</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-yellow-100 text-yellow-600 flex items-center justify-center text-2xl font-bold">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-slate-500">Jumlah Kandidat</p>
+                        <p id="stat-total-candidates" class="text-3xl font-extrabold text-blue-900">0</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center text-2xl font-bold">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <p class="text-sm font-semibold text-slate-500">Perolehan Tertinggi</p>
+                        <p id="stat-leading-candidate" class="text-lg font-extrabold text-green-700 truncate">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian 1: Hasil Rekapitulasi Otomatis (Real-time) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-blue-100 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-blue-950 flex items-center gap-2">
+                            <i class="fa-solid fa-square-poll-vertical text-blue-600"></i>
+                            Hasil Perolehan Suara Otomatis
+                        </h3>
+                        <p class="text-sm text-slate-500">Diperbarui secara otomatis setiap kali siswa selesai memilih.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportResultsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-file-excel"></i> Unduh Rekap (CSV/Excel)
+                        </button>
+                        <button onclick="downloadBeritaAcaraWord()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-file-word"></i> Unduh Berita Acara (Word)
+                        </button>
+                        <button onclick="confirmResetVotes()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-sm font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 transition">
+                            <i class="fa-solid fa-rotate-left"></i> Reset Suara (0)
+                        </button>
+                    </div>
+                </div>
+                <div id="results-container" class="p-6 space-y-5">
+                    <!-- Progress bar hasil perolehan suara akan dirender di sini -->
+                </div>
+            </div>
+
+            <!-- Bagian 2: Kelola / Edit Data Kandidat -->
+            <div class="bg-white rounded-2xl shadow-sm border border-blue-100 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-blue-950 flex items-center gap-2">
+                            <i class="fa-solid fa-users-gear text-yellow-500"></i>
+                            Daftar & Edit Kandidat OSIS
+                        </h3>
+                        <p class="text-sm text-slate-500">Tambah, ubah nama, foto, kelas, atau visi & misi kandidat sesuai kebutuhan.</p>
+                    </div>
+                    <button onclick="openCandidateModal()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl shadow flex items-center gap-2 transition">
+                        <i class="fa-solid fa-plus"></i> Tambah Kandidat Baru
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-blue-50/70 text-blue-900 text-xs uppercase tracking-wider border-b border-blue-100">
+                                <th class="py-3.5 px-6 font-extrabold">No. Urut</th>
+                                <th class="py-3.5 px-6 font-extrabold">Foto & Nama Kandidat</th>
+                                <th class="py-3.5 px-6 font-extrabold">Kelas / Jabatan</th>
+                                <th class="py-3.5 px-6 font-extrabold">Visi & Misi Singkat</th>
+                                <th class="py-3.5 px-6 font-extrabold text-center">Suara</th>
+                                <th class="py-3.5 px-6 font-extrabold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-candidates-table" class="divide-y divide-slate-100 text-sm">
+                            <!-- Baris tabel kandidat akan dirender di sini -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bagian 3: Pengaturan PIN Panitia -->
+            <div class="bg-blue-50 rounded-2xl p-6 border border-blue-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h4 class="font-bold text-blue-950 flex items-center gap-2">
+                        <i class="fa-solid fa-key text-blue-600"></i> Keamanan Akses Panitia (PIN Laptop)
+                    </h4>
+                    <p class="text-sm text-slate-600 mt-0.5">PIN digunakan agar siswa tidak masuk ke halaman panitia saat bergantian memilih. PIN default: <span class="font-mono font-bold bg-white px-2 py-0.5 rounded border">1234</span></p>
+                </div>
+                <button onclick="openChangePinModal()" class="bg-white hover:bg-blue-100 text-blue-800 font-bold px-4 py-2.5 rounded-xl border border-blue-300 text-sm shadow-sm transition flex-shrink-0">
+                    Ubah PIN Panitia
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-blue-100 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs sm:text-sm text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p class="font-semibold text-blue-900">&copy; 2026 Panitia Pemilihan OSIS - SMPIT Baitul Muttaqin</p>
+            <p>Sistem E-Voting Offline • Data Tersimpan Aman di Perangkat Ini</p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL-MODAL INTERAKTIF ==================== -->
+
+    <!-- 1. Modal Konfirmasi Pilihan Siswa -->
+    <div id="modal-confirm-vote" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-4 border-yellow-400 transform transition-all">
+            <div class="bg-blue-900 text-white p-5 text-center">
+                <span class="bg-yellow-400 text-blue-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Konfirmasi Pilihan</span>
+                <h3 class="text-xl font-extrabold mt-2">Yakin dengan Pilihanmu?</h3>
+            </div>
+            <div class="p-6 text-center space-y-4">
+                <div class="relative inline-block">
+                    <img id="confirm-candidate-photo" src="" alt="Foto Kandidat" class="w-28 h-28 rounded-2xl object-cover mx-auto border-4 border-blue-600 shadow-md">
+                    <span id="confirm-candidate-number" class="absolute -top-3 -right-3 w-9 h-9 bg-yellow-400 text-blue-950 font-black rounded-full flex items-center justify-center border-2 border-white shadow text-lg">1</span>
+                </div>
+                <div>
+                    <h4 id="confirm-candidate-name" class="text-2xl font-extrabold text-blue-950">Nama Kandidat</h4>
+                    <p id="confirm-candidate-class" class="text-sm font-semibold text-blue-600">Kelas</p>
+                </div>
+                <p class="text-sm text-slate-600 bg-blue-50 p-3 rounded-xl">
+                    Setelah menekan tombol <b>"YA, SAYA MEMILIH INI"</b>, suara akan langsung tercatat dan layar akan kembali siap untuk siswa berikutnya.
+                </p>
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="closeModal('modal-confirm-vote')" class="py-3.5 px-4 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                        Batal / Kembali
+                    </button>
+                    <button id="btn-submit-vote" onclick="submitVote()" class="py-3.5 px-4 rounded-xl font-extrabold text-white bg-blue-700 hover:bg-blue-800 shadow-lg shadow-blue-700/30 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check-to-slot"></i> YA, PILIH!
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Modal Layar Terima Kasih & Jeda Pergantian Siswa (Anti Double-Click) -->
+    <div id="modal-thank-you" class="fixed inset-0 bg-blue-950/95 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-8 text-center shadow-2xl border-4 border-yellow-400 space-y-6">
+            <div class="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-5xl shadow-inner">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+                <span class="bg-blue-100 text-blue-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">Suara Berhasil Direkam</span>
+                <h2 class="text-3xl font-extrabold text-blue-950 mt-3">Terima Kasih Sudah Memilih!</h2>
+                <p class="text-slate-600 mt-2 text-base">Suara Anda telah masuk ke kotak suara digital SMPIT Baitul Muttaqin secara rahasia.</p>
+            </div>
+            <div class="bg-yellow-50 border border-yellow-300 rounded-2xl p-4">
+                <p class="text-sm font-bold text-yellow-900">
+                    <i class="fa-solid fa-person-walking-arrow-right mr-1"></i> Silakan tinggalkan bilik suara agar siswa berikutnya dapat memilih.
+                </p>
+            </div>
+            <button onclick="closeThankYouAndNext()" class="w-full py-4 px-6 rounded-2xl font-extrabold text-lg text-blue-950 bg-yellow-400 hover:bg-yellow-300 shadow-lg transition flex items-center justify-center gap-3 animate-pulse-yellow">
+                <span>Pemilih Berikutnya (<span id="countdown-timer">4</span>)</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. Modal Verifikasi PIN Panitia -->
+    <div id="modal-admin-pin" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-t-8 border-blue-700 space-y-5">
+            <div class="text-center">
+                <div class="w-14 h-14 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center mx-auto text-2xl mb-3">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h3 class="text-xl font-extrabold text-blue-950">Masukkan PIN Panitia</h3>
+                <p class="text-xs text-slate-500 mt-1">Masukkan PIN untuk membuka rekap suara & edit kandidat (Default: 1234)</p>
+            </div>
+            <div>
+                <input type="password" id="input-admin-pin" maxlength="8" placeholder="••••" class="w-full text-center text-2xl tracking-[0.5em] font-extrabold py-3 px-4 rounded-xl border-2 border-blue-200 focus:border-blue-600 focus:outline-none bg-slate-50">
+                <p id="pin-error-msg" class="text-red-600 text-xs font-bold text-center mt-2 hidden">PIN salah! Silakan coba lagi.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeModal('modal-admin-pin')" class="py-2.5 px-4 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                <button onclick="verifyAdminPin()" class="py-2.5 px-4 rounded-xl font-bold text-white bg-blue-700 hover:bg-blue-800 shadow transition">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Modal Tambah / Edit Kandidat -->
+    <div id="modal-candidate-form" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border-t-8 border-yellow-400 my-8">
+            <div class="px-6 py-4 bg-blue-900 text-white flex items-center justify-between">
+                <h3 id="modal-form-title" class="text-lg font-extrabold">Tambah Kandidat Baru</h3>
+                <button onclick="closeModal('modal-candidate-form')" class="text-blue-200 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="candidate-form" onsubmit="saveCandidate(event)" class="p-6 space-y-4">
+                <input type="hidden" id="cand-id">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">No. Urut *</label>
+                        <input type="number" id="cand-number" min="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:outline-none font-bold text-blue-900">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Lengkap Calon *</label>
+                        <input type="text" id="cand-name" placeholder="Contoh: Ahmad Fauzan & Siti Aisyah" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:outline-none font-semibold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kelas / Keterangan *</label>
+                    <input type="text" id="cand-class" placeholder="Contoh: Kelas VIII-A (Calon Ketua & Wakil)" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:outline-none">
+                </div>
+
+                <!-- Upload Foto atau URL -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Foto Kandidat (Upload & Atur Posisi Foto)</label>
+                    <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <div class="relative flex-shrink-0">
+                            <img id="cand-photo-preview" src="https://placehold.co/200x200/1d4ed8/ffffff?text=Foto+Calon" alt="Preview" class="w-24 h-24 rounded-2xl object-cover border-2 border-blue-500 shadow-sm">
+                            <button type="button" id="btn-reopen-cropper" onclick="reopenPhotoCropper()" class="hidden mt-1.5 w-full bg-yellow-400 hover:bg-yellow-500 text-blue-950 font-bold text-[11px] py-1 px-2 rounded-lg shadow-sm transition">
+                                <i class="fa-solid fa-crop-simple"></i> Atur Posisi
+                            </button>
+                        </div>
+                        <div class="flex-grow w-full">
+                            <input type="file" id="cand-photo-file" accept="image/*" onchange="handlePhotoUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200 cursor-pointer">
+                            <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                                Pilih foto dari laptop (JPG/PNG). Setelah dipilih, akan muncul layar untuk <b>menggeser (drag) dan memperbesar/memperkecil (zoom)</b> foto agar wajah kandidat pas di tengah kotak.
+                            </p>
+                        </div>
+                    </div>
+                    <input type="hidden" id="cand-photo-data">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Visi Utama *</label>
+                    <input type="text" id="cand-vision" placeholder="Contoh: Mewujudkan OSIS SMPIT Baitul Muttaqin yang Qur'ani, Berprestasi, dan Kreatif." required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Misi (Pisahkan dengan baris baru / Enter)</label>
+                    <textarea id="cand-mission" rows="3" placeholder="1. Meningkatkan kegiatan keagamaan dan literasi&#10;2. Mengadakan perlombaan kreatif antar kelas&#10;3. Menjadi wadah aspirasi siswa yang responsif" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:outline-none text-sm"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-candidate-form')" class="px-5 py-2.5 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl font-bold text-white bg-blue-700 hover:bg-blue-800 shadow-md transition">Simpan Kandidat</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. Modal Konfirmasi Kustom (Pengganti confirm() bawaan browser) -->
+    <div id="modal-custom-confirm" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="w-14 h-14 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-2xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="custom-confirm-title" class="text-lg font-extrabold text-slate-900">Konfirmasi Tindakan</h3>
+            <p id="custom-confirm-text" class="text-sm text-slate-600">Apakah Anda yakin?</p>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closeModal('modal-custom-confirm')" class="py-2.5 px-4 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                <button id="custom-confirm-yes-btn" class="py-2.5 px-4 rounded-xl font-bold text-white bg-red-600 hover:bg-red-700 shadow transition">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Modal Ubah PIN Panitia -->
+    <div id="modal-change-pin" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <h3 class="text-lg font-extrabold text-blue-950">Ubah PIN Panitia</h3>
+            <p class="text-xs text-slate-500">Masukkan PIN baru (4 - 8 digit angka/huruf).</p>
+            <input type="text" id="input-new-pin" maxlength="8" placeholder="PIN Baru" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:outline-none font-bold text-center text-lg">
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closeModal('modal-change-pin')" class="py-2.5 px-4 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                <button onclick="saveNewPin()" class="py-2.5 px-4 rounded-xl font-bold text-white bg-blue-700 hover:bg-blue-800">Simpan PIN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. Modal Atur & Geser Posisi Foto (Interactive Image Cropper) -->
+    <div id="modal-photo-cropper" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center z-[60] p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-4 border-yellow-400">
+            <div class="bg-blue-900 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-extrabold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-up-down-left-right text-yellow-400"></i> Geser & Sesuaikan Foto
+                </h3>
+                <button type="button" onclick="closeModal('modal-photo-cropper')" class="text-blue-200 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-center">
+                <p class="text-xs text-slate-600">
+                    <b>Seret (geser) foto</b> di dalam kotak biru atau gunakan penggeser <b>Zoom</b> di bawah agar foto kandidat terlihat pas dan tidak terpotong.
+                </p>
+                
+                <!-- Area Canvas Preview Interaktif -->
+                <div class="relative mx-auto w-64 h-64 rounded-2xl overflow-hidden border-4 border-blue-600 shadow-inner bg-slate-200 cursor-move touch-none" id="cropper-container">
+                    <canvas id="cropper-canvas" width="256" height="256" class="w-full h-full block"></canvas>
+                    <!-- Garis bantu grid 3x3 tipis agar mudah memposisikan wajah -->
+                    <div class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-30">
+                        <div class="border-r border-b border-white"></div>
+                        <div class="border-r border-b border-white"></div>
+                        <div class="border-b border-white"></div>
+                        <div class="border-r border-b border-white"></div>
+                        <div class="border-r border-b border-white"></div>
+                        <div class="border-b border-white"></div>
+                        <div class="border-r border-white"></div>
+                        <div class="border-r border-white"></div>
+                        <div></div>
+                    </div>
+                </div>
+
+                <!-- Kontrol Zoom & Reset -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                        <span><i class="fa-solid fa-magnifying-glass-minus text-blue-600"></i> Perkecil</span>
+                        <span id="zoom-percentage-label" class="text-blue-800">100%</span>
+                        <span>Perbesar <i class="fa-solid fa-magnifying-glass-plus text-blue-600"></i></span>
+                    </div>
+                    <input type="range" id="cropper-zoom-slider" min="0.5" max="3" step="0.02" value="1" oninput="updateCropperZoom(this.value)" class="w-full accent-blue-700 cursor-pointer">
+                    <div class="flex justify-center gap-2 pt-1">
+                        <button type="button" onclick="resetCropperPosition()" class="text-xs bg-white hover:bg-blue-50 text-blue-800 font-bold px-3 py-1 rounded-lg border border-blue-200 shadow-sm transition">
+                            <i class="fa-solid fa-arrows-to-dot"></i> Tengahkan Otomatis
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <button type="button" onclick="closeModal('modal-photo-cropper')" class="py-2.5 px-4 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                    <button type="button" onclick="applyCroppedPhoto()" class="py-2.5 px-4 rounded-xl font-extrabold text-white bg-blue-700 hover:bg-blue-800 shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check"></i> Gunakan Foto Ini
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi Ringan -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 bg-blue-900 text-white px-5 py-3.5 rounded-2xl shadow-xl border-l-4 border-yellow-400 flex items-center gap-3 transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        <i class="fa-solid fa-circle-info text-yellow-400 text-lg"></i>
+        <span id="toast-message" class="text-sm font-semibold">Pesan notifikasi</span>
+    </div>
+
+    <!-- ==================== LOGIKA JAVASCRIPT ==================== -->
+    <script>
+        // =========================================================================
+        // KONFIGURASI SUPABASE (Tempelkan Project URL & Anon Public Key Anda)
+        // =========================================================================
+        const SUPABASE_URL = 'https://PROJECT_ID_ANDA.supabase.co';
+        const SUPABASE_ANON_KEY = 'TEMPEL_ANON_PUBLIC_KEY_ANDA_DI_SINI';
+
+        // Inisialisasi Client Supabase otomatis jika URL & Key sudah diisi
+        let supabaseClient = null;
+        if (
+            typeof window.supabase !== 'undefined' &&
+            SUPABASE_URL.startsWith('https://') &&
+            !SUPABASE_URL.includes('PROJECT_ID_ANDA') &&
+            SUPABASE_ANON_KEY.length > 20
+        ) {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+
+        // Kunci Penyimpanan LocalStorage (Sebagai cadangan/cache lokal di laptop)
+        const STORAGE_KEY_CANDIDATES = 'smpit_bm_osis_candidates_v1';
+        const STORAGE_KEY_PIN = 'smpit_bm_osis_pin_v1';
+
+        // Data Awal (Contoh Kandidat yang bisa langsung diedit/hapus oleh panitia)
+        const defaultCandidates = [
+            {
+                id: 'cand-1',
+                number: 1,
+                name: 'Muhammad Fatih Al-Ghifari',
+                classInfo: 'Kelas VIII-A',
+                photo: 'https://placehold.co/400x400/1e40af/facc15?text=Kandidat+01',
+                vision: "Mewujudkan OSIS SMPIT Baitul Muttaqin yang Berakhlak Qur'ani, Disiplin, dan Berprestasi.",
+                mission: '1. Menggiatkan program tahfidz dan literasi pagi.\n2. Menyelenggarakan classmeeting yang edukatif dan sportif.\n3. Menjadi jembatan aspirasi antara siswa dan sekolah.',
+                votes: 0
+            },
+            {
+                id: 'cand-2',
+                number: 2,
+                name: 'Aisyah Humaira Azzahra',
+                classInfo: 'Kelas VIII-B',
+                photo: 'https://placehold.co/400x400/1d4ed8/ffffff?text=Kandidat+02',
+                vision: 'Membentuk Generasi Muda SMPIT Baitul Muttaqin yang Kreatif, Peduli Lingkungan, dan Mandiri.',
+                mission: '1. Mengadakan gerakan Jumat Bersih dan peduli lingkungan sekolah.\n2. Mengembangkan bakat siswa di bidang akademik maupun seni Islami.\n3. Meningkatkan kedisiplinan dan budaya 5S (Senyum, Salam, Sapa, Sopan, Santun).',
+                votes: 0
+            }
+        ];
+
+        // State Aplikasi
+        let candidates = [];
+        let adminPin = '1234';
+        let selectedCandidateIdForVote = null;
+        let countdownInterval = null;
+
+        // Helper Storage Aman
+        function safeGetStorage(key) {
+            try { return window.localStorage ? window.localStorage.getItem(key) : null; } catch (e) { return null; }
+        }
+        function safeSetStorage(key, val) {
+            try { if (window.localStorage) window.localStorage.setItem(key, val); } catch (e) {}
+        }
+
+        // Inisialisasi Aplikasi
+        async function initApp() {
+            try {
+                loadData();
+                renderVotingView();
+                renderAdminView();
+                if (supabaseClient) {
+                    await syncFromSupabase(true);
+                }
+            } catch (err) {
+                console.error('Init error:', err);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+
+        // Memuat data dari LocalStorage
+        function loadData() {
+            const savedCandidates = safeGetStorage(STORAGE_KEY_CANDIDATES);
+            if (savedCandidates) {
+                try {
+                    candidates = JSON.parse(savedCandidates);
+                } catch (e) {
+                    candidates = [...defaultCandidates];
+                }
+            } else {
+                candidates = [...defaultCandidates];
+                saveData();
+            }
+
+            const savedPin = safeGetStorage(STORAGE_KEY_PIN);
+            if (savedPin) {
+                adminPin = savedPin;
+            }
+        }
+
+        // ==================== INTEGRASI DATABASE SUPABASE ====================
+        async function syncFromSupabase(silent = false) {
+            if (!supabaseClient) return;
+            try {
+                if (!silent) showToast('Menyinkronkan data dengan Supabase...');
+
+                // 1. Ambil daftar kandidat dari tabel 'kandidat'
+                const { data: dbCandidates, error: candError } = await supabaseClient
+                    .from('kandidat')
+                    .select('*')
+                    .order('number', { ascending: true });
+
+                if (candError) throw candError;
+
+                if (dbCandidates && dbCandidates.length > 0) {
+                    candidates = dbCandidates.map(row => ({
+                        id: row.id,
+                        number: Number(row.number),
+                        name: row.name,
+                        classInfo: row.class_info,
+                        photo: row.photo || `https://placehold.co/400x400/1d4ed8/facc15?text=Calon+0${row.number}`,
+                        vision: row.vision || '',
+                        mission: row.mission || '',
+                        votes: Number(row.votes) || 0
+                    }));
+                    saveData();
+                } else if (candidates.length > 0) {
+                    // Jika tabel Supabase masih kosong, unggah data awal dari laptop ke Supabase
+                    const rowsToInsert = candidates.map(c => ({
+                        id: c.id,
+                        number: Number(c.number),
+                        name: c.name,
+                        class_info: c.classInfo,
+                        photo: c.photo,
+                        vision: c.vision,
+                        mission: c.mission,
+                        votes: Number(c.votes) || 0
+                    }));
+                    await supabaseClient.from('kandidat').upsert(rowsToInsert);
+                }
+
+                // 2. Ambil PIN Panitia dari tabel 'pengaturan'
+                const { data: pinData } = await supabaseClient
+                    .from('pengaturan')
+                    .select('nilai')
+                    .eq('kunci', 'ADMIN_PIN')
+                    .maybeSingle();
+
+                if (pinData && pinData.nilai) {
+                    adminPin = String(pinData.nilai);
+                    safeSetStorage(STORAGE_KEY_PIN, adminPin);
+                }
+
+                renderVotingView();
+                renderAdminView();
+                if (!silent) showToast('Database Supabase berhasil tersinkron!');
+            } catch (err) {
+                console.error('Gagal sync Supabase:', err);
+                if (!silent) showToast('Mode Offline aktif (Supabase tidak terjangkau).');
+            }
+        }
+
+        async function sendVoteToSupabase(candidateId) {
+            if (!supabaseClient) return;
+            try {
+                const { error } = await supabaseClient.rpc('increment_vote', {
+                    p_candidate_id: candidateId
+                });
+                if (error) throw error;
+            } catch (err) {
+                console.error('Gagal kirim suara ke Supabase:', err);
+            }
+        }
+
+        async function upsertCandidateToSupabase(cand) {
+            if (!supabaseClient) return;
+            try {
+                const { error } = await supabaseClient.from('kandidat').upsert({
+                    id: cand.id,
+                    number: Number(cand.number),
+                    name: cand.name,
+                    class_info: cand.classInfo,
+                    photo: cand.photo,
+                    vision: cand.vision,
+                    mission: cand.mission,
+                    votes: Number(cand.votes) || 0
+                });
+                if (error) throw error;
+            } catch (err) {
+                console.error('Gagal simpan kandidat ke Supabase:', err);
+            }
+        }
+
+        async function deleteCandidateFromSupabase(candidateId) {
+            if (!supabaseClient) return;
+            try {
+                const { error } = await supabaseClient
+                    .from('kandidat')
+                    .delete()
+                    .eq('id', candidateId);
+                if (error) throw error;
+            } catch (err) {
+                console.error('Gagal hapus kandidat di Supabase:', err);
+            }
+        }
+
+        async function resetVotesInSupabase() {
+            if (!supabaseClient) return;
+            try {
+                await supabaseClient
+                    .from('kandidat')
+                    .update({ votes: 0 })
+                    .neq('id', '');
+
+                await supabaseClient.from('log_suara').insert({
+                    candidate_id: '-',
+                    candidate_number: 0,
+                    candidate_name: 'RESET OLEH PANITIA',
+                    status: 'SEMUA SUARA DI-RESET KE 0'
+                });
+            } catch (err) {
+                console.error('Gagal reset suara di Supabase:', err);
+            }
+        }
+
+        async function savePinToSupabase(newPin) {
+            if (!supabaseClient) return;
+            try {
+                await supabaseClient.from('pengaturan').upsert({
+                    kunci: 'ADMIN_PIN',
+                    nilai: String(newPin)
+                });
+            } catch (err) {
+                console.error('Gagal simpan PIN di Supabase:', err);
+            }
+        }
+
+        // Menyimpan data ke LocalStorage
+        function saveData() {
+            // Urutkan kandidat berdasarkan nomor urut
+            candidates.sort((a, b) => Number(a.number) - Number(b.number));
+            safeSetStorage(STORAGE_KEY_CANDIDATES, JSON.stringify(candidates));
+        }
+
+        // Menampilkan Toast Notifikasi
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // Navigasi Tampilan (Bilik Suara vs Panitia)
+        function switchView(viewName) {
+            const viewVoting = document.getElementById('view-voting');
+            const viewAdmin = document.getElementById('view-admin');
+            const btnVoting = document.getElementById('btn-mode-voting');
+            const btnAdmin = document.getElementById('btn-mode-admin');
+
+            if (viewName === 'voting') {
+                viewVoting.classList.remove('hidden');
+                viewAdmin.classList.add('hidden');
+
+                btnVoting.className = 'px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-yellow-400 text-blue-950 shadow-md';
+                btnAdmin.className = 'px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-blue-950/60 hover:bg-blue-950 text-white border border-blue-400/30';
+                renderVotingView();
+            } else {
+                viewVoting.classList.add('hidden');
+                viewAdmin.classList.remove('hidden');
+
+                btnAdmin.className = 'px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-yellow-400 text-blue-950 shadow-md';
+                btnVoting.className = 'px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-blue-950/60 hover:bg-blue-950 text-white border border-blue-400/30';
+                renderAdminView();
+            }
+        }
+
+        // ==================== FITUR BILIK SUARA (SISWA) ====================
+
+        function renderVotingView() {
+            const grid = document.getElementById('voting-candidates-grid');
+            const emptyMsg = document.getElementById('empty-candidates-msg');
+            grid.innerHTML = '';
+
+            if (candidates.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                return;
+            } else {
+                emptyMsg.classList.add('hidden');
+            }
+
+            candidates.forEach(cand => {
+                // Format misi menjadi list HTML
+                const missionLines = cand.mission
+                    ? cand.mission.split('\n').filter(line => line.trim() !== '').map(line => `<li class="flex items-start gap-2"><span class="text-yellow-500 mt-1"><i class="fa-solid fa-circle-dot text-[10px]"></i></span><span>${escapeHTML(line)}</span></li>`).join('')
+                    : '<li class="text-slate-400 italic">Tidak ada misi tertulis.</li>';
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-3xl shadow-md border-2 border-blue-100 overflow-hidden flex flex-col justify-between card-hover';
+                card.innerHTML = `
+                    <div>
+                        <!-- Header Kartu dengan Nomor Urut -->
+                        <div class="bg-gradient-to-r from-blue-800 to-blue-700 px-6 py-4 flex items-center justify-between border-b-4 border-yellow-400">
+                            <span class="text-white/90 text-xs font-bold uppercase tracking-widest">Kandidat OSIS</span>
+                            <div class="bg-yellow-400 text-blue-950 font-black text-xl w-11 h-11 rounded-2xl flex items-center justify-center shadow-md transform rotate-3">
+                                0${cand.number}
+                            </div>
+                        </div>
+
+                        <!-- Foto & Identitas -->
+                        <div class="p-6 text-center bg-gradient-to-b from-blue-50/70 to-white">
+                            <div class="relative inline-block mb-4">
+                                <img src="${cand.photo}" onerror="this.src='https://placehold.co/400x400/1d4ed8/ffffff?text=Calon+0${cand.number}'" alt="${escapeHTML(cand.name)}" class="w-36 h-36 sm:w-40 sm:h-40 rounded-3xl object-cover mx-auto border-4 border-white shadow-lg ring-2 ring-blue-200">
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-blue-950 leading-snug">${escapeHTML(cand.name)}</h3>
+                            <span class="inline-block mt-1.5 bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">
+                                ${escapeHTML(cand.classInfo)}
+                            </span>
+                        </div>
+
+                        <!-- Visi & Misi -->
+                        <div class="px-6 pb-6 space-y-4 text-left">
+                            <div class="bg-yellow-50/80 border border-yellow-200 rounded-2xl p-3.5">
+                                <p class="text-xs font-extrabold text-yellow-800 uppercase tracking-wider mb-1">
+                                    <i class="fa-solid fa-lightbulb mr-1"></i> Visi
+                                </p>
+                                <p class="text-sm font-semibold text-slate-800 leading-relaxed">"${escapeHTML(cand.vision)}"</p>
+                            </div>
+                            <div>
+                                <p class="text-xs font-extrabold text-blue-900 uppercase tracking-wider mb-1.5">
+                                    <i class="fa-solid fa-list-check mr-1"></i> Misi
+                                </p>
+                                <ul class="text-xs sm:text-sm text-slate-600 space-y-1.5 leading-relaxed">
+                                    ${missionLines}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Pilih -->
+                    <div class="p-5 bg-slate-50 border-t border-slate-100">
+                        <button onclick="openConfirmVote('${cand.id}')" class="w-full py-4 px-6 rounded-2xl bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-blue-700/25 transition flex items-center justify-center gap-2.5 group">
+                            <i class="fa-solid fa-check-to-slot text-yellow-400 text-xl group-hover:scale-110 transition-transform"></i>
+                            <span>PILIH NOMOR 0${cand.number}</span>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Membuka Modal Konfirmasi Pilihan
+        function openConfirmVote(candidateId) {
+            const cand = candidates.find(c => c.id === candidateId);
+            if (!cand) return;
+
+            selectedCandidateIdForVote = candidateId;
+            document.getElementById('confirm-candidate-photo').src = cand.photo;
+            document.getElementById('confirm-candidate-number').textContent = '0' + cand.number;
+            document.getElementById('confirm-candidate-name').textContent = cand.name;
+            document.getElementById('confirm-candidate-class').textContent = cand.classInfo;
+
+            openModal('modal-confirm-vote');
+        }
+
+        // Menyimpan Suara Siswa & Menampilkan Layar Terima Kasih
+        function submitVote() {
+            if (!selectedCandidateIdForVote) return;
+
+            const votedId = selectedCandidateIdForVote;
+            const idx = candidates.findIndex(c => c.id === votedId);
+            if (idx !== -1) {
+                candidates[idx].votes = (Number(candidates[idx].votes) || 0) + 1;
+                saveData();
+            }
+
+            // Kirim suara otomatis ke Supabase di latar belakang
+            sendVoteToSupabase(votedId);
+
+            closeModal('modal-confirm-vote');
+            selectedCandidateIdForVote = null;
+
+            // Efek Confetti
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#1d4ed8', '#facc15', '#ffffff']
+                });
+            }
+
+            // Tampilkan layar terima kasih untuk jeda pergantian siswa
+            openModal('modal-thank-you');
+            startNextVoterCountdown();
+        }
+
+        // Hitung mundur otomatis agar siap untuk siswa berikutnya
+        function startNextVoterCountdown() {
+            let seconds = 4;
+            const timerEl = document.getElementById('countdown-timer');
+            timerEl.textContent = seconds;
+
+            if (countdownInterval) clearInterval(countdownInterval);
+
+            countdownInterval = setInterval(() => {
+                seconds--;
+                timerEl.textContent = seconds;
+                if (seconds <= 0) {
+                    closeThankYouAndNext();
+                }
+            }, 1000);
+        }
+
+        function closeThankYouAndNext() {
+            if (countdownInterval) clearInterval(countdownInterval);
+            closeModal('modal-thank-you');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== FITUR PANEL PANITIA & REKAP ====================
+
+        function requestAdminAccess() {
+            // Jika sudah di tampilan admin, abaikan
+            if (!document.getElementById('view-admin').classList.contains('hidden')) return;
+
+            document.getElementById('input-admin-pin').value = '';
+            document.getElementById('pin-error-msg').classList.add('hidden');
+            openModal('modal-admin-pin');
+            setTimeout(() => document.getElementById('input-admin-pin').focus(), 100);
+        }
+
+        // Support tekan Enter saat memasukkan PIN
+        document.getElementById('input-admin-pin').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') verifyAdminPin();
+        });
+
+        function verifyAdminPin() {
+            const entered = document.getElementById('input-admin-pin').value;
+            if (entered === adminPin) {
+                closeModal('modal-admin-pin');
+                switchView('admin');
+            } else {
+                document.getElementById('pin-error-msg').classList.remove('hidden');
+            }
+        }
+
+        function renderAdminView() {
+            const totalVotes = candidates.reduce((sum, c) => sum + (Number(c.votes) || 0), 0);
+            document.getElementById('stat-total-votes').textContent = totalVotes;
+            document.getElementById('stat-total-candidates').textContent = candidates.length;
+
+            // Cari kandidat unggul
+            if (candidates.length > 0 && totalVotes > 0) {
+                const sorted = [...candidates].sort((a, b) => b.votes - a.votes);
+                const top = sorted[0];
+                document.getElementById('stat-leading-candidate').textContent = `No. 0${top.number} - ${top.name} (${top.votes} suara)`;
+            } else {
+                document.getElementById('stat-leading-candidate').textContent = 'Belum ada suara';
+            }
+
+            // Render Rekapitulasi Progress Bar
+            const resultsContainer = document.getElementById('results-container');
+            resultsContainer.innerHTML = '';
+
+            if (candidates.length === 0) {
+                resultsContainer.innerHTML = '<p class="text-slate-500 text-center py-4">Belum ada data kandidat.</p>';
+            } else {
+                candidates.forEach(cand => {
+                    const votes = Number(cand.votes) || 0;
+                    const percentage = totalVotes > 0 ? ((votes / totalVotes) * 100).toFixed(1) : 0;
+
+                    const row = document.createElement('div');
+                    row.className = 'bg-slate-50 rounded-2xl p-4 border border-slate-200/80';
+                    row.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-blue-800 text-yellow-400 font-black px-3 py-1 rounded-lg text-sm">0${cand.number}</span>
+                                <img src="${cand.photo}" onerror="this.src='https://placehold.co/100x100/1d4ed8/ffffff?text=0${cand.number}'" class="w-10 h-10 rounded-full object-cover border border-blue-200">
+                                <div>
+                                    <h4 class="font-extrabold text-blue-950 text-base">${escapeHTML(cand.name)}</h4>
+                                    <p class="text-xs text-slate-500">${escapeHTML(cand.classInfo)}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-2xl font-black text-blue-800">${votes}</span>
+                                <span class="text-xs font-bold text-slate-500">Suara</span>
+                                <span class="ml-2 bg-yellow-400 text-blue-950 font-extrabold text-xs px-2.5 py-1 rounded-full">${percentage}%</span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-blue-100 rounded-full h-4 overflow-hidden">
+                            <div class="bg-gradient-to-r from-blue-700 to-blue-500 h-4 rounded-full transition-all duration-500" style="width: ${percentage}%"></div>
+                        </div>
+                    `;
+                    resultsContainer.appendChild(row);
+                });
+            }
+
+            // Render Tabel Manajemen Kandidat
+            const tableBody = document.getElementById('admin-candidates-table');
+            tableBody.innerHTML = '';
+
+            candidates.forEach(cand => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-blue-50/40 transition';
+                tr.innerHTML = `
+                    <td class="py-4 px-6 font-black text-blue-900 text-base">0${cand.number}</td>
+                    <td class="py-4 px-6">
+                        <div class="flex items-center gap-3">
+                            <img src="${cand.photo}" onerror="this.src='https://placehold.co/100x100/1d4ed8/ffffff?text=0${cand.number}'" class="w-12 h-12 rounded-xl object-cover border border-slate-200 flex-shrink-0">
+                            <span class="font-bold text-slate-900">${escapeHTML(cand.name)}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-6 text-slate-600 font-medium">${escapeHTML(cand.classInfo)}</td>
+                    <td class="py-4 px-6 text-slate-600 max-w-xs truncate" title="${escapeHTML(cand.vision)}">${escapeHTML(cand.vision)}</td>
+                    <td class="py-4 px-6 text-center">
+                        <span class="bg-blue-100 text-blue-900 font-extrabold px-3 py-1 rounded-full">${cand.votes}</span>
+                    </td>
+                    <td class="py-4 px-6 text-right space-x-2 whitespace-nowrap">
+                        <button onclick="openCandidateModal('${cand.id}')" class="bg-yellow-400 hover:bg-yellow-500 text-blue-950 font-bold px-3 py-1.5 rounded-lg text-xs shadow-sm transition">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit
+                        </button>
+                        <button onclick="confirmDeleteCandidate('${cand.id}')" class="bg-red-100 hover:bg-red-200 text-red-700 font-bold px-3 py-1.5 rounded-lg text-xs transition">
+                            <i class="fa-solid fa-trash"></i> Hapus
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // ==================== TAMBAH / EDIT / HAPUS KANDIDAT ====================
+
+        function openCandidateModal(candidateId = null) {
+            const form = document.getElementById('candidate-form');
+            form.reset();
+            rawUploadedImage = null;
+            document.getElementById('btn-reopen-cropper').classList.add('hidden');
+
+            if (candidateId) {
+                const cand = candidates.find(c => c.id === candidateId);
+                if (!cand) return;
+                document.getElementById('modal-form-title').textContent = 'Edit Data Kandidat';
+                document.getElementById('cand-id').value = cand.id;
+                document.getElementById('cand-number').value = cand.number;
+                document.getElementById('cand-name').value = cand.name;
+                document.getElementById('cand-class').value = cand.classInfo;
+                document.getElementById('cand-vision').value = cand.vision;
+                document.getElementById('cand-mission').value = cand.mission;
+                document.getElementById('cand-photo-data').value = cand.photo;
+                document.getElementById('cand-photo-preview').src = cand.photo;
+
+                // Izinkan mengatur ulang foto yang sudah ada jika bukan placeholder URL
+                if (cand.photo && cand.photo.startsWith('data:image')) {
+                    const existingImg = new Image();
+                    existingImg.onload = function() {
+                        rawUploadedImage = existingImg;
+                        document.getElementById('btn-reopen-cropper').classList.remove('hidden');
+                    };
+                    existingImg.src = cand.photo;
+                }
+            } else {
+                document.getElementById('modal-form-title').textContent = 'Tambah Kandidat Baru';
+                document.getElementById('cand-id').value = '';
+                const nextNum = candidates.length > 0 ? Math.max(...candidates.map(c => Number(c.number))) + 1 : 1;
+                document.getElementById('cand-number').value = nextNum;
+                const defaultImg = `https://placehold.co/400x400/1d4ed8/facc15?text=Kandidat+0${nextNum}`;
+                document.getElementById('cand-photo-data').value = defaultImg;
+                document.getElementById('cand-photo-preview').src = defaultImg;
+            }
+
+            openModal('modal-candidate-form');
+        }
+
+        // State & Logika Interactive Image Cropper (Geser & Zoom Foto Kandidat)
+        let rawUploadedImage = null;
+        let cropState = {
+            scale: 1,
+            baseScale: 1,
+            offsetX: 0,
+            offsetY: 0,
+            isDragging: false,
+            startX: 0,
+            startY: 0
+        };
+
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    rawUploadedImage = img;
+                    document.getElementById('btn-reopen-cropper').classList.remove('hidden');
+                    openPhotoCropper();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function reopenPhotoCropper() {
+            if (rawUploadedImage) {
+                openPhotoCropper();
+            }
+        }
+
+        function openPhotoCropper() {
+            if (!rawUploadedImage) return;
+            openModal('modal-photo-cropper');
+            resetCropperPosition();
+        }
+
+        function resetCropperPosition() {
+            if (!rawUploadedImage) return;
+            const canvasSize = 256;
+            // Hitung skala dasar agar foto menutupi area kotak (cover) secara proporsional
+            const scaleX = canvasSize / rawUploadedImage.width;
+            const scaleY = canvasSize / rawUploadedImage.height;
+            cropState.baseScale = Math.max(scaleX, scaleY);
+            cropState.scale = 1;
+            cropState.offsetX = 0;
+            cropState.offsetY = 0;
+
+            const slider = document.getElementById('cropper-zoom-slider');
+            slider.value = 1;
+            document.getElementById('zoom-percentage-label').textContent = '100%';
+            drawCropperCanvas();
+        }
+
+        function updateCropperZoom(val) {
+            cropState.scale = parseFloat(val);
+            document.getElementById('zoom-percentage-label').textContent = Math.round(cropState.scale * 100) + '%';
+            drawCropperCanvas();
+        }
+
+        function drawCropperCanvas() {
+            if (!rawUploadedImage) return;
+            const canvas = document.getElementById('cropper-canvas');
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+
+            ctx.clearRect(0, 0, size, size);
+            // Latar belakang netral jika foto diperkecil
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(0, 0, size, size);
+
+            const totalScale = cropState.baseScale * cropState.scale;
+            const drawW = rawUploadedImage.width * totalScale;
+            const drawH = rawUploadedImage.height * totalScale;
+
+            const centerX = (size - drawW) / 2 + cropState.offsetX;
+            const centerY = (size - drawH) / 2 + cropState.offsetY;
+
+            ctx.drawImage(rawUploadedImage, centerX, centerY, drawW, drawH);
+        }
+
+        // Event Listener Dragging (Mouse & Touch) untuk menggeser posisi foto
+        (function initCropperDragEvents() {
+            const container = document.getElementById('cropper-container');
+
+            function getClientPos(e) {
+                if (e.touches && e.touches.length > 0) {
+                    return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+                return { x: e.clientX, y: e.clientY };
+            }
+
+            function startDrag(e) {
+                if (!rawUploadedImage) return;
+                cropState.isDragging = true;
+                const pos = getClientPos(e);
+                cropState.startX = pos.x - cropState.offsetX;
+                cropState.startY = pos.y - cropState.offsetY;
+            }
+
+            function onDrag(e) {
+                if (!cropState.isDragging) return;
+                e.preventDefault();
+                const pos = getClientPos(e);
+                cropState.offsetX = pos.x - cropState.startX;
+                cropState.offsetY = pos.y - cropState.startY;
+                drawCropperCanvas();
+            }
+
+            function endDrag() {
+                cropState.isDragging = false;
+            }
+
+            container.addEventListener('mousedown', startDrag);
+            window.addEventListener('mousemove', onDrag);
+            window.addEventListener('mouseup', endDrag);
+
+            container.addEventListener('touchstart', startDrag, { passive: false });
+            window.addEventListener('touchmove', onDrag, { passive: false });
+            window.addEventListener('touchend', endDrag);
+        })();
+
+        function applyCroppedPhoto() {
+            if (!rawUploadedImage) return;
+            // Render hasil akhir ke canvas beresolusi 400x400 agar tajam di kartu kandidat
+            const outputCanvas = document.createElement('canvas');
+            const outSize = 400;
+            const previewSize = 256;
+            const ratio = outSize / previewSize;
+
+            outputCanvas.width = outSize;
+            outputCanvas.height = outSize;
+            const ctx = outputCanvas.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, outSize, outSize);
+
+            const totalScale = cropState.baseScale * cropState.scale * ratio;
+            const drawW = rawUploadedImage.width * totalScale;
+            const drawH = rawUploadedImage.height * totalScale;
+
+            const centerX = (outSize - drawW) / 2 + (cropState.offsetX * ratio);
+            const centerY = (outSize - drawH) / 2 + (cropState.offsetY * ratio);
+
+            ctx.drawImage(rawUploadedImage, centerX, centerY, drawW, drawH);
+
+            const finalDataUrl = outputCanvas.toDataURL('image/jpeg', 0.85);
+            document.getElementById('cand-photo-data').value = finalDataUrl;
+            document.getElementById('cand-photo-preview').src = finalDataUrl;
+
+            closeModal('modal-photo-cropper');
+            showToast('Posisi foto kandidat berhasil disesuaikan!');
+        }
+
+        function saveCandidate(event) {
+            event.preventDefault();
+            const id = document.getElementById('cand-id').value;
+            const number = parseInt(document.getElementById('cand-number').value, 10);
+            const name = document.getElementById('cand-name').value.trim();
+            const classInfo = document.getElementById('cand-class').value.trim();
+            const vision = document.getElementById('cand-vision').value.trim();
+            const mission = document.getElementById('cand-mission').value.trim();
+            const photo = document.getElementById('cand-photo-data').value;
+
+            if (id) {
+                // Update kandidat yang sudah ada
+                const idx = candidates.findIndex(c => c.id === id);
+                if (idx !== -1) {
+                    candidates[idx] = {
+                        ...candidates[idx],
+                        number,
+                        name,
+                        classInfo,
+                        vision,
+                        mission,
+                        photo
+                    };
+                    upsertCandidateToSupabase(candidates[idx]);
+                    showToast('Data kandidat berhasil diperbarui!');
+                }
+            } else {
+                // Tambah kandidat baru
+                const newCand = {
+                    id: 'cand-' + Date.now(),
+                    number,
+                    name,
+                    classInfo,
+                    vision,
+                    mission,
+                    photo,
+                    votes: 0
+                };
+                candidates.push(newCand);
+                upsertCandidateToSupabase(newCand);
+                showToast('Kandidat baru berhasil ditambahkan!');
+            }
+
+            saveData();
+            closeModal('modal-candidate-form');
+            renderAdminView();
+            renderVotingView();
+        }
+
+        // Hapus Kandidat
+        function confirmDeleteCandidate(candidateId) {
+            const cand = candidates.find(c => c.id === candidateId);
+            if (!cand) return;
+
+            showCustomConfirm(
+                'Hapus Kandidat?',
+                `Apakah Anda yakin ingin menghapus kandidat No. 0${cand.number} (${cand.name})? Suara yang dimiliki kandidat ini juga akan terhapus.`,
+                () => {
+                    candidates = candidates.filter(c => c.id !== candidateId);
+                    saveData();
+                    deleteCandidateFromSupabase(candidateId);
+                    renderAdminView();
+                    renderVotingView();
+                    showToast('Kandidat berhasil dihapus.');
+                }
+            );
+        }
+
+        // Reset Semua Suara menjadi 0
+        function confirmResetVotes() {
+            showCustomConfirm(
+                'Reset Semua Perolehan Suara?',
+                'Semua perolehan suara kandidat akan dikembalikan menjadi 0. Data kandidat tidak akan dihapus. Lanjutkan?',
+                () => {
+                    candidates.forEach(c => c.votes = 0);
+                    saveData();
+                    resetVotesInSupabase();
+                    renderAdminView();
+                    showToast('Semua perolehan suara berhasil di-reset ke 0.');
+                }
+            );
+        }
+
+        // Ekspor Hasil Rekap ke File CSV (Bisa dibuka di Excel)
+        function exportResultsCSV() {
+            const totalVotes = candidates.reduce((sum, c) => sum + (Number(c.votes) || 0), 0);
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "REKAPITULASI HASIL E-VOTING KETUA OSIS SMPIT BAITUL MUTTAQIN\n";
+            csvContent += `Waktu Ekspor,${new Date().toLocaleString('id-ID')}\n\n`;
+            csvContent += "No Urut,Nama Kandidat,Kelas,Jumlah Suara,Persentase (%)\n";
+
+            candidates.forEach(cand => {
+                const votes = Number(cand.votes) || 0;
+                const pct = totalVotes > 0 ? ((votes / totalVotes) * 100).toFixed(2) : '0.00';
+                const safeName = `"${cand.name.replace(/"/g, '""')}"`;
+                const safeClass = `"${cand.classInfo.replace(/"/g, '""')}"`;
+                csvContent += `0${cand.number},${safeName},${safeClass},${votes},${pct}%\n`;
+            });
+
+            csvContent += `\nTotal Suara Masuk,,,${totalVotes},100%\n`;
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Hasil_EVoting_OSIS_SMPIT_Baitul_Muttaqin_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('File rekap hasil voting berhasil diunduh!');
+        }
+
+        // ==================== UNDUH BERITA ACARA RESMI (WORD .DOC) ====================
+        function downloadBeritaAcaraWord() {
+            const totalVotes = candidates.reduce((sum, c) => sum + (Number(c.votes) || 0), 0);
+
+            // Format Hari & Tanggal Bahasa Indonesia
+            const now = new Date();
+            const daftarHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const daftarBulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+            const namaHari = daftarHari[now.getDay()];
+            const tanggal = now.getDate();
+            const namaBulan = daftarBulan[now.getMonth()];
+            const tahun = now.getFullYear();
+            const tanggalLengkap = `${tanggal} ${namaBulan} ${tahun}`;
+
+            // Cari Kandidat dengan Suara Terbanyak
+            let pemenang = null;
+            if (candidates.length > 0 && totalVotes > 0) {
+                const sorted = [...candidates].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0));
+                pemenang = sorted[0];
+            }
+
+            // Susun Baris Tabel Hasil
+            let tableRowsHTML = '';
+            if (candidates.length === 0) {
+                tableRowsHTML = `
+                    <tr>
+                        <td colspan="5" style="border: 1px solid #000; padding: 8px; text-align: center;">Belum ada data kandidat terdaftar.</td>
+                    </tr>
+                `;
+            } else {
+                candidates.forEach(cand => {
+                    const votes = Number(cand.votes) || 0;
+                    const pct = totalVotes > 0 ? ((votes / totalVotes) * 100).toFixed(2) : '0.00';
+                    tableRowsHTML += `
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 8px; text-align: center; font-weight: bold;">0${cand.number}</td>
+                            <td style="border: 1px solid #000; padding: 8px;">${escapeHTML(cand.name)}</td>
+                            <td style="border: 1px solid #000; padding: 8px; text-align: center;">${escapeHTML(cand.classInfo)}</td>
+                            <td style="border: 1px solid #000; padding: 8px; text-align: center; font-weight: bold;">${votes}</td>
+                            <td style="border: 1px solid #000; padding: 8px; text-align: center;">${pct}%</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            // Render Logo Sekolah resolusi tinggi ke Canvas (sesuai gambar logo SMPIT Baitul Muttaqin yang dikirim)
+            function renderSchoolLogoToPng() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 300;
+                canvas.height = 265;
+                const ctx = canvas.getContext('2d');
+
+                ctx.clearRect(0, 0, 300, 265);
+
+                // Segitiga Luar Hitam & Putih
+                ctx.beginPath();
+                ctx.moveTo(8, 8);
+                ctx.lineTo(292, 8);
+                ctx.lineTo(150, 255);
+                ctx.closePath();
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = '#000000';
+                ctx.stroke();
+
+                // Segitiga Dalam Kuning
+                ctx.beginPath();
+                ctx.moveTo(18, 14);
+                ctx.lineTo(282, 14);
+                ctx.lineTo(150, 242);
+                ctx.closePath();
+                ctx.fillStyle = '#e6f514';
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#000000';
+                ctx.stroke();
+
+                // Pita Hijau Atas
+                ctx.beginPath();
+                ctx.moveTo(18, 14);
+                ctx.lineTo(282, 14);
+                ctx.lineTo(263, 46);
+                ctx.lineTo(37, 46);
+                ctx.closePath();
+                ctx.fillStyle = '#4ce64c';
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#000000';
+                ctx.stroke();
+
+                // Teks SMP IT BAITUL MUTTAQIN
+                ctx.fillStyle = '#000000';
+                ctx.font = '900 18.5px "Times New Roman", serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('SMP IT BAITUL MUTTAQIN', 150, 37);
+
+                // Garis Hati (Heart)
+                ctx.beginPath();
+                ctx.moveTo(150, 92);
+                ctx.bezierCurveTo(130, 58, 72, 68, 75, 118);
+                ctx.bezierCurveTo(78, 158, 128, 188, 150, 205);
+                ctx.bezierCurveTo(172, 188, 222, 158, 225, 118);
+                ctx.bezierCurveTo(228, 68, 170, 58, 150, 92);
+                ctx.closePath();
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = '#000000';
+                ctx.stroke();
+
+                // Rehal (Penyangga Kitab)
+                ctx.fillStyle = '#000000';
+                ctx.beginPath();
+                ctx.moveTo(105, 162);
+                ctx.lineTo(195, 162);
+                ctx.lineTo(185, 146);
+                ctx.lineTo(115, 146);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(118, 150);
+                ctx.lineTo(182, 150);
+                ctx.lineTo(198, 172);
+                ctx.lineTo(150, 158);
+                ctx.lineTo(102, 172);
+                ctx.closePath();
+                ctx.fill();
+
+                // Kitab Terbuka (Halaman Kiri & Kanan)
+                ctx.fillStyle = '#ffffff';
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#000000';
+
+                ctx.beginPath();
+                ctx.moveTo(150, 150);
+                ctx.lineTo(104, 143);
+                ctx.lineTo(116, 105);
+                ctx.lineTo(150, 113);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(150, 150);
+                ctx.lineTo(196, 143);
+                ctx.lineTo(184, 105);
+                ctx.lineTo(150, 113);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Garis Tulisan Kitab
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2;
+                const leftLines = [[120,114,145,119],[118,121,145,126],[115,128,145,133],[113,135,145,140]];
+                leftLines.forEach(l => { ctx.beginPath(); ctx.moveTo(l[0],l[1]); ctx.lineTo(l[2],l[3]); ctx.stroke(); });
+                const rightLines = [[180,114,155,119],[182,121,155,126],[185,128,155,133],[187,135,155,140]];
+                rightLines.forEach(l => { ctx.beginPath(); ctx.moveTo(l[0],l[1]); ctx.lineTo(l[2],l[3]); ctx.stroke(); });
+
+                // Obor / Pena di Tengah Atas Kitab
+                ctx.save();
+                ctx.translate(142, 114);
+                ctx.rotate(32 * Math.PI / 180);
+                ctx.fillStyle = '#d9531e';
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(-4, -22, 8, 22);
+                ctx.strokeRect(-4, -22, 8, 22);
+
+                ctx.fillStyle = '#9a3412';
+                ctx.fillRect(-5, -6, 10, 5);
+                ctx.strokeRect(-5, -6, 10, 5);
+
+                ctx.fillStyle = '#ea580c';
+                ctx.beginPath();
+                ctx.moveTo(-3, -22);
+                ctx.quadraticCurveTo(0, -38, 3, -22);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                return canvas.toDataURL('image/png');
+            }
+
+            const logoPngDataUrl = renderSchoolLogoToPng();
+            generateAndSaveWordFile(logoPngDataUrl);
+
+            function generateAndSaveWordFile(logoDataUrl) {
+                const logoHtml = logoDataUrl ? `<img src="${logoDataUrl}" width="92" height="82" style="display:block; margin: 0 auto;" />` : '';
+                const kesimpulanPemenang = pemenang 
+                    ? `Berdasarkan hasil penghitungan suara di atas, maka kandidat dengan perolehan suara terbanyak adalah <b>Nomor Urut 0${pemenang.number} (${escapeHTML(pemenang.name)} - ${escapeHTML(pemenang.classInfo)})</b> dengan perolehan <b>${pemenang.votes} suara</b>, dan dinyatakan sah sebagai Ketua OSIS terpilih SMPIT Baitul Muttaqin.`
+                    : `Berdasarkan hasil penghitungan suara di atas, hasil rekapitulasi dinyatakan sah sesuai dengan data yang tercatat pada sistem E-Voting.`;
+
+                const docContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset="utf-8">
+                    <title>Berita Acara Pemilihan OSIS SMPIT Baitul Muttaqin</title>
+                    <style>
+                        @page {
+                            size: A4 portrait;
+                            margin: 2cm 2cm 2cm 2cm;
+                        }
+                        body {
+                            font-family: "Times New Roman", Times, serif;
+                            font-size: 12pt;
+                            line-height: 1.5;
+                            color: #000000;
+                        }
+                        .kop-table {
+                            width: 100%;
+                            border-bottom: 3px double #000000;
+                            padding-bottom: 8px;
+                            margin-bottom: 20px;
+                        }
+                        .judul {
+                            text-align: center;
+                            font-weight: bold;
+                            font-size: 14pt;
+                            text-decoration: underline;
+                            margin-bottom: 2px;
+                        }
+                        .nomor-surat {
+                            text-align: center;
+                            font-size: 11pt;
+                            margin-bottom: 20px;
+                        }
+                        .paragraf {
+                            text-align: justify;
+                            margin-bottom: 14px;
+                        }
+                        .tabel-hasil {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 10px;
+                            margin-bottom: 18px;
+                            font-size: 11.5pt;
+                        }
+                        .tabel-hasil th {
+                            border: 1px solid #000000;
+                            background-color: #e2e8f0;
+                            padding: 8px;
+                            text-align: center;
+                            font-weight: bold;
+                        }
+                        .ttd-table {
+                            width: 100%;
+                            margin-top: 35px;
+                            border-collapse: collapse;
+                        }
+                        .ttd-table td {
+                            width: 50%;
+                            text-align: center;
+                            vertical-align: top;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <!-- KOP SURAT RESMI -->
+                    <table class="kop-table" border="0" cellpadding="0" cellspacing="0">
+                        <tr>
+                            <td style="width: 100px; text-align: center; vertical-align: middle;">
+                                ${logoHtml}
+                            </td>
+                            <td style="text-align: center; vertical-align: middle;">
+                                <div style="font-size: 13pt; font-weight: bold; letter-spacing: 0.5px;">YAYASAN BAITUL MUTTAQIN</div>
+                                <div style="font-size: 16pt; font-weight: bold; letter-spacing: 0.5px;">SMPIT BAITUL MUTTAQIN</div>
+                                <div style="font-size: 10pt; margin-top: 3px;">
+                                    Alamat: Kp. Baru RT 01/RW 13 Desa Cibatu, Kecamatan Cibatu,<br/>
+                                    Kabupaten Garut, Provinsi Jawa Barat Kode Pos 44185
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- JUDUL BERITA ACARA -->
+                    <div class="judul">BERITA ACARA PEMILIHAN KETUA OSIS</div>
+                    <div class="nomor-surat">Nomor: ........ / PAN-OSIS / SMPIT-BM / ${tahun}</div>
+
+                    <!-- ISI BERITA ACARA -->
+                    <p class="paragraf">
+                        Pada hari ini, <b>${namaHari}</b> tanggal <b>${tanggal}</b> bulan <b>${namaBulan}</b> tahun <b>${tahun}</b>, bertempat di lingkungan <b>SMPIT Baitul Muttaqin</b>, telah dilaksanakan pemungutan suara dan penghitungan hasil Pemilihan Ketua OSIS SMPIT Baitul Muttaqin melalui sistem E-Voting secara langsung, umum, bebas, rahasia, jujur, dan adil.
+                    </p>
+
+                    <p class="paragraf">
+                        Adapun hasil rekapitulasi perolehan suara sah yang masuk dalam sistem E-Voting dengan total <b>${totalVotes} suara</b> adalah sebagai berikut:
+                    </p>
+
+                    <!-- TABEL REKAPITULASI SUARA -->
+                    <table class="tabel-hasil">
+                        <thead>
+                            <tr>
+                                <th style="width: 12%;">No. Urut</th>
+                                <th style="width: 38%;">Nama Lengkap Kandidat</th>
+                                <th style="width: 20%;">Kelas</th>
+                                <th style="width: 15%;">Jumlah Suara</th>
+                                <th style="width: 15%;">Persentase</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tableRowsHTML}
+                            <tr>
+                                <td colspan="3" style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold; background-color: #f8fafc;">TOTAL SUARA SAH MASUK</td>
+                                <td style="border: 1px solid #000; padding: 8px; text-align: center; font-weight: bold; background-color: #f8fafc;">${totalVotes}</td>
+                                <td style="border: 1px solid #000; padding: 8px; text-align: center; font-weight: bold; background-color: #f8fafc;">${totalVotes > 0 ? '100.00%' : '0.00%'}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p class="paragraf">
+                        ${kesimpulanPemenang}
+                    </p>
+
+                    <p class="paragraf">
+                        Demikian Berita Acara Pemilihan Ketua OSIS ini dibuat dengan sebenar-benarnya untuk dapat dipergunakan sebagaimana mestinya.
+                    </p>
+
+                    <!-- KOLOM TANDA TANGAN -->
+                    <table class="ttd-table" border="0">
+                        <tr>
+                            <td>
+                                <br/>
+                                Mengetahui,<br/>
+                                Kepala SMPIT Baitul Muttaqin
+                                <br/><br/><br/><br/><br/>
+                                <b><u>Rina Permatasari, S.Pd.I</u></b>
+                            </td>
+                            <td>
+                                Cibatu, ${tanggalLengkap}<br/>
+                                Panitia Pemilihan OSIS<br/>
+                                Ketua Pelaksana,
+                                <br/><br/><br/><br/><br/>
+                                <b><u>( ............................................ )</u></b>
+                            </td>
+                        </tr>
+                    </table>
+                </body>
+                </html>
+                `;
+
+                const blob = new Blob(['\ufeff', docContent], {
+                    type: 'application/msword'
+                });
+
+                const downloadLink = document.createElement('a');
+                const fileUrl = URL.createObjectURL(blob);
+                downloadLink.href = fileUrl;
+                downloadLink.download = `Berita_Acara_Pemilihan_OSIS_SMPIT_Baitul_Muttaqin_${tahun}.doc`;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                URL.revokeObjectURL(fileUrl);
+
+                showToast('Berita Acara resmi (Word) berhasil diunduh!');
+            }
+        }
+
+        // Ubah PIN Panitia
+        function openChangePinModal() {
+            document.getElementById('input-new-pin').value = '';
+            openModal('modal-change-pin');
+        }
+
+        function saveNewPin() {
+            const newPin = document.getElementById('input-new-pin').value.trim();
+            if (newPin.length < 4) {
+                showToast('PIN minimal harus 4 karakter!');
+                return;
+            }
+            adminPin = newPin;
+            safeSetStorage(STORAGE_KEY_PIN, adminPin);
+            savePinToSupabase(adminPin);
+            closeModal('modal-change-pin');
+            showToast('PIN Panitia berhasil diperbarui!');
+        }
+
+        // ==================== HELPER MODAL & KEAMANAN TEKS ====================
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showCustomConfirm(title, text, onConfirmCallback) {
+            document.getElementById('custom-confirm-title').textContent = title;
+            document.getElementById('custom-confirm-text').textContent = text;
+            const yesBtn = document.getElementById('custom-confirm-yes-btn');
+            yesBtn.onclick = function() {
+                closeModal('modal-custom-confirm');
+                onConfirmCallback();
+            };
+            openModal('modal-custom-confirm');
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
